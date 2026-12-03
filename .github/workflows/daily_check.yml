@@ -2,10 +2,10 @@ name: Automação Ensaios Locais Guarulhos
 
 on:
   schedule:
-    - cron: '0 13 * * *' 
+    - cron: '0 13 * * *'
   push:
     branches:
-      - master 
+      - master
   workflow_dispatch:
 
 jobs:
@@ -19,12 +19,12 @@ jobs:
 
     steps:
       - name: Checkout código
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Configurar Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: '3.12'
 
       - name: Instalar dependências
         run: pip install pandas boto3
@@ -32,12 +32,12 @@ jobs:
       - name: Executar Script (E-mails)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
-          WHATSAPP_TOKEN : ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
           PHONE_NUMBER_ID: ${{ secrets.PHONE_NUMBER_ID }}
-          EMAIL_USER     : ${{ secrets.EMAIL_USER }}
-          EMAIL_PASS     : ${{ secrets.EMAIL_PASS }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
         run: python main.py
-      
+
       - name: Deploy to S3
         run: aws s3 sync ./App s3://ensaios-locais-guarulhos --delete
 
